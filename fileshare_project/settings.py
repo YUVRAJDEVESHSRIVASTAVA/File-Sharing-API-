@@ -1,20 +1,30 @@
 import os
 from pathlib import Path
+from django.core.exceptions import ImproperlyConfigured
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-change-this-in-production'
+# Secret key — read from environment in production, fallback for development.
+SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-change-this-in-production')
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+# Debug mode — set via env var 'DEBUG' (True/False). Defaults to True for local dev.
+DEBUG = os.environ.get('DEBUG', 'True').lower() in ('1', 'true', 'yes')
 
-ALLOWED_HOSTS = ['*']
+# ALLOWED_HOSTS — comma-separated env var. Defaults to ['*'] in DEBUG, else [].
+_allowed = os.environ.get('ALLOWED_HOSTS')
+if _allowed:
+    ALLOWED_HOSTS = [h.strip() for h in _allowed.split(',') if h.strip()]
+else:
+    ALLOWED_HOSTS = ['*'] if DEBUG else []
 
 # Public site URL used to build absolute links in emails and shares.
 # Set this to your public domain or tunnel URL (e.g. https://abcd1234.ngrok.io)
 SITE_URL = os.environ.get('SITE_URL', 'http://127.0.0.1:8000')
+
+# Ensure a secure SECRET_KEY is provided in production.
+if not DEBUG and SECRET_KEY == 'django-insecure-change-this-in-production':
+    raise ImproperlyConfigured("The SECRET_KEY environment variable must be set in production.")
 
 
 # Application definition
@@ -111,9 +121,9 @@ MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
 
-# Email (console for development by default)
-EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
-DEFAULT_FROM_EMAIL = 'no-reply@fileshare.local'
+# Email backend — configurable via env var. Default: console backend for development.
+EMAIL_BACKEND = os.environ.get('EMAIL_BACKEND', 'django.core.mail.backends.console.EmailBackend')
+DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'no-reply@fileshare.local')
 
 
 # Default primary key field type
@@ -130,4 +140,13 @@ if _env_allowed:
     ALLOWED_UPLOAD_EXTENSIONS = [e.strip().lower() for e in _env_allowed.split(',') if e.strip()]
 else:
     ALLOWED_UPLOAD_EXTENSIONS = ['.pdf', '.txt', '.png', '.jpg', '.jpeg', '.zip', '.rar', '.doc', '.docx', '.xlsx']
+
+# Production security hardening when DEBUG is False
+if not DEBUG:
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_SSL_REDIRECT = os.environ.get('SECURE_SSL_REDIRECT', 'True').lower() in ('1', 'true', 'yes')
+    SECURE_HSTS_SECONDS = int(os.environ.get('SECURE_HSTS_SECONDS', 3600))
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = os.environ.get('SECURE_HSTS_INCLUDE_SUBDOMAINS', 'True').lower() in ('1', 'true', 'yes')
+    SECURE_HSTS_PRELOAD = os.environ.get('SECURE_HSTS_PRELOAD', 'True').lower() in ('1', 'true', 'yes')
 
