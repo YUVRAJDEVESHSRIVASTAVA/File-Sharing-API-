@@ -1,4 +1,4 @@
-Installing cloudflared (Windows)
+﻿Installing cloudflared (Windows
 
 1. Download the official installer (MSI) from Cloudflare:
    - Visit: https://developers.cloudflare.com/cloudflare-one/connections/connect-apps/install-and-setup/installation/
@@ -31,6 +31,8 @@ $env:SITE_URL = "https://<your-trycloudflare-id>.trycloudflare.com"
 # then restart Django runserver in same shell
 .venv\Scripts\python manage.py runserver 127.0.0.1:8000
 ```
+
+If you are running with `DEBUG=False`, also set `ALLOWED_HOSTS` to the tunnel hostname before starting the server.
 
 Notes:
 - For persistent usage, consider installing cloudflared as a service and creating a named tunnel with a CNAME to `trycloudflare` or using Cloudflare for Teams for longer-lived tunnels.

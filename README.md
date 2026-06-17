@@ -1,4 +1,4 @@
-# File Sharing API
+﻿# File Sharing API
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Django Tests](https://github.com/YUVRAJDEVESHSRIVASTAVA/File-Sharing-API-/actions/workflows/python-tests.yml/badge.svg)](https://github.com/YUVRAJDEVESHSRIVASTAVA/File-Sharing-API-/actions/workflows/python-tests.yml)
@@ -41,8 +41,9 @@ python manage.py test
 Configuration / environment
 - `SECRET_KEY` — Django secret (set in production).
 - `DEBUG` — `True` for local dev, `False` in production.
-- `SITE_URL` — Public site URL used to build share links (e.g., https://example.com). If not set, links are generated from request.
-- Email settings: by default the project uses the console email backend. Configure SMTP in `fileshare_project/settings.py` for production.
+- `ALLOWED_HOSTS` — comma-separated hostnames for production. Leave unset only for local development.
+- `SITE_URL` — Public site URL used to build share links (e.g., https://example.com). If not set, the app falls back to `http://127.0.0.1:8000`.
+- Email settings — by default the project uses the console email backend. Configure SMTP via environment variables or `fileshare_project/settings.py` for production.
 
 Deployment notes
 - The repo includes a suggested `Procfile` and `gunicorn` + `whitenoise` setup for simple deployments (e.g., Render).
@@ -53,7 +54,8 @@ CI
 - The repository also contains a scheduled workflow that runs the `expire_links` management command every 10 minutes to cleanup expired links.
 
 Security & production
-- Do NOT commit secrets. Use environment variables or your host's secret store for `SECRET_KEY`, SMTP credentials, and DB credentials.
+- Do NOT commit secrets. Use environment variables or your host's secret store for `SECRET_KEY`, `ALLOWED_HOSTS`, `SITE_URL`, SMTP credentials, and DB credentials.
+- In production, set `DEBUG=False`; without `ALLOWED_HOSTS`, Django will reject incoming requests.
 - In production consider moving files to cloud object storage (S3/GCS/Azure Blob) with signed URLs instead of serving from the web server.
 
 Files of interest
@@ -121,6 +123,7 @@ $env:SITE_URL = "https://myfileshare.loca.lt"
 ```
 
 When you set `SITE_URL`, the app will use it to build share links instead of `http://127.0.0.1:8000`.
+If you do not set `SITE_URL`, the code falls back to `http://127.0.0.1:8000`, so production deployments should always set it explicitly.
 
 For production, deploy to a hosting platform (Render, Railway, Heroku, Azure) and set `SITE_URL` to your app's domain.
 

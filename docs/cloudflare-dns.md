@@ -1,4 +1,4 @@
-Cloudflare DNS and proxy guide
+﻿Cloudflare DNS and proxy guide
 
 1. Add your domain to Cloudflare and update your registrar's nameservers to the ones Cloudflare provides.
 2. In the Cloudflare dashboard -> DNS, add a record pointing your domain to the host:
@@ -10,4 +10,4 @@ Cloudflare DNS and proxy guide
 
 Notes:
 - When proxying via Cloudflare, the hostname seen by the origin will be `127.0.0.1:8000` for local tunnels or the host's IP for deployed services. Ensure `ALLOWED_HOSTS` in Django allows your domain.
-- For production, set `SITE_URL` to your domain (e.g., https://files.example.com) so share emails use the correct domain.
+- For production, set `SITE_URL` to your domain (e.g., https://files.example.com) so share emails use the correct domain. If you do not set it, the app will use `http://127.0.0.1:8000`.
